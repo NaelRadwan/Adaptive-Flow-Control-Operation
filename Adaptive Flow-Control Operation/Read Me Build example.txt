@@ -1,0 +1,25 @@
+**Build example
+Assuming Paho MQTT C++ and Paho C are installed:
+
+g++ publisher_normal_load.cpp -o publisher_normal_load -lpaho-mqttpp3 -lpaho-mqtt3as -std=c++17
+g++ subscriber_normal_load.cpp -o subscriber_normal_load -lpaho-mqttpp3 -lpaho-mqtt3as -std=c++17
+
+If your library names differ on your system, adjust them accordingly.
+
+**Run order
+Start Mosquitto broker first:
+
+mosquitto -v
+
+Then in separate terminals:
+
+./subscriber_normal_load
+./publisher_normal_load
+
+Run the subscriber first so it is ready before publishing starts.
+
+**Latency equation
+The subscriber already computes it, but the paper’s metric is:
+
+latency_ms = receive_time_ms - publish_time_ms
+

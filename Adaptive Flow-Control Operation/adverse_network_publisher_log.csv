@@ -1,0 +1,5 @@
+scenario,message_id,publish_time_ms,topic,qos,payload_size_bytes,publish_rate_msgs_per_sec,simulated_delay_ms,packet_loss,status,notes
+"Adverse Network Conditions",1,1775927200123,"experiment/adverse_network",0,128,3,184,0,"success","Scenario X - adverse conditions with delay and packet loss"
+"Adverse Network Conditions",2,1775927200456,"experiment/adverse_network",0,128,3,267,1,"dropped","Scenario X - adverse conditions with delay and packet loss"
+"Adverse Network Conditions",3,1775927200789,"experiment/adverse_network",0,128,3,121,0,"success","Scenario X - adverse conditions with delay and packet loss"
+"Adverse Network Conditions",4,1775927201122,"experiment/adverse_network",0,128,3,298,0,"success","Scenario X - adverse conditions with delay and packet loss"

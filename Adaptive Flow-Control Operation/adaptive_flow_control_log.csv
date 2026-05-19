@@ -1,0 +1,5 @@
+window_id,message_id,scenario,publish_time_ms,topic,qos,payload_size_bytes,effective_publish_rate_msgs_per_sec,avg_latency_ms,success_rate_percent,L_th_ms,S_th_percent,B_t,beta,delta,lambda_current,status,notes
+1,1,"Scenario Y - Adaptive Flow-Control Operation",1775928000123,"experiment/adaptive_flow_control",0,128,1,85.40,100.00,200,95,0,10,5,15,"success","Adaptive publisher-side control"
+1,2,"Scenario Y - Adaptive Flow-Control Operation",1775928001123,"experiment/adaptive_flow_control",0,128,1,85.40,100.00,200,95,0,10,5,15,"success","Adaptive publisher-side control"
+2,11,"Scenario Y - Adaptive Flow-Control Operation",1775928010123,"experiment/adaptive_flow_control",0,128,2,215.80,92.00,200,95,1,10,5,10,"success","Adaptive publisher-side control"
+3,21,"Scenario Y - Adaptive Flow-Control Operation",1775928020123,"experiment/adaptive_flow_control",0,128,1,110.30,98.00,200,95,0,10,5,15,"success","Adaptive publisher-side control"

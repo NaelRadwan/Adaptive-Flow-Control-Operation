@@ -1,0 +1,16 @@
+**Build commands
+g++ publisher_first_step_normal_load.cpp -o publisher_first_step_normal_load -lpaho-mqttpp3 -lpaho-mqtt3as -std=c++17
+g++ subscriber_first_step_normal_load.cpp -o subscriber_first_step_normal_load -lpaho-mqttpp3 -lpaho-mqtt3as -std=c++17
+If your system uses slightly different library names, adjust them.
+
+**Run order
+Start Mosquitto first:
+mosquitto -v
+Then open two terminals:
+./subscriber_first_step_normal_load
+./publisher_first_step_normal_load
+Start the subscriber first.
+
+**Latency calculation
+The subscriber computes:
+latency_ms = receive_time_ms - publish_time_ms

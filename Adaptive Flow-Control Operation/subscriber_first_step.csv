@@ -1,0 +1,4 @@
+scenario,message_id,publish_time_ms,receive_time_ms,latency_ms,topic,status,error_message
+"First Step - Normal Load",1,1775931000123,1775931000189,66,"experiment/normal_load","received",""
+"First Step - Normal Load",2,1775931001125,1775931001194,69,"experiment/normal_load","received",""
+"First Step - Normal Load",3,1775931002126,1775931002198,72,"experiment/normal_load","received",""

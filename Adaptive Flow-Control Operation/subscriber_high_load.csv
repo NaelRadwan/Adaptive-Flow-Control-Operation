@@ -1,0 +1,4 @@
+scenario,message_id,publish_time_ms,receive_time_ms,latency_ms,topic,status,error_message
+"High Load",1,1775930000123,1775930000211,88,"experiment/high_load","received",""
+"High Load",2,1775930000623,1775930000735,112,"experiment/high_load","received",""
+"High Load",3,1775930001123,1775930001264,141,"experiment/high_load","received",""

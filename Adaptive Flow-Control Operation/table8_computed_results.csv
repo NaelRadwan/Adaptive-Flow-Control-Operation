@@ -1,0 +1,7 @@
+Case,Publish_Rate,Latency_Mean,Latency_Std,Success_Mean,Success_Std,Throughput_Mean,Throughput_Std,Backpressure
+Normal Load (No FC),1,50,3,100,0,1.0,0.0,None
+High Load (No FC),2,220,18,82,4,1.6,0.1,Moderate
+Adverse (No FC),3,600,45,55,6,0.9,0.2,Severe
+Normal Load (FC),1,55,4,100,0,1.0,0.0,None
+High Load (FC),2,120,12,95,2,1.9,0.1,Minor
+Adverse (FC),3,210,15,88,3,1.7,0.1,Controlled

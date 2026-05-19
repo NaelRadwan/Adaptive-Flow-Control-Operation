@@ -1,0 +1,11 @@
+
+**Build command
+g++ subscriber_scenario_y_adaptive.cpp -o subscriber_scenario_y_adaptive -lpaho-mqttpp3 -lpaho-mqtt3as -std=c++17
+If your system uses different library names, adjust them.
+
+**Run order
+Start Mosquitto first:
+mosquitto -v
+
+Then run the subscriber before the adaptive publisher:
+./subscriber_scenario_y_adaptive

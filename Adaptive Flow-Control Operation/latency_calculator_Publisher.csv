@@ -1,0 +1,4 @@
+scenario,message_id,publish_time_ms,topic,qos,payload_size_bytes,publish_rate_msgs_per_sec,status,error_message
+"Normal Load",1,1775934000123,"experiment/normal_load",1,128,1,"success",""
+"Normal Load",2,1775934001124,"experiment/normal_load",1,128,1,"success",""
+"Normal Load",3,1775934002125,"experiment/normal_load",1,128,1,"success",""

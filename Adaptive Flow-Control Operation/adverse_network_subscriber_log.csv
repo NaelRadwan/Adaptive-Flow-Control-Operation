@@ -1,0 +1,4 @@
+scenario,message_id,receive_time_ms,topic,status,notes
+"Adverse Network Conditions",1,1775927200315,"experiment/adverse_network","received","Scenario X - adverse conditions subscriber side"
+"Adverse Network Conditions",3,1775927200930,"experiment/adverse_network","received","Scenario X - adverse conditions subscriber side"
+"Adverse Network Conditions",4,1775927201438,"experiment/adverse_network","received","Scenario X - adverse conditions subscriber side"

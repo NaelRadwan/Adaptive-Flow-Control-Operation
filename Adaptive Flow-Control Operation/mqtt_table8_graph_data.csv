@@ -1,0 +1,7 @@
+Case,Publish_Rate,Latency_ms_mean,Latency_ms_std,Throughput_msgs_s_mean,Throughput_msgs_s_std,Mode
+Normal Load (No FC),1,50,3,1.0,0.0,No FC
+High Load (No FC),2,220,18,1.6,0.1,No FC
+Adverse (No FC),3,600,45,0.9,0.2,No FC
+Normal Load (FC),1,55,4,1.0,0.0,FC
+High Load (FC),2,120,12,1.9,0.1,FC
+Adverse (FC),3,210,15,1.7,0.1,FC

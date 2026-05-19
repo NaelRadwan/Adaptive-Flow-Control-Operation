@@ -1,0 +1,4 @@
+scenario,message_id,publish_time_ms,receive_time_ms,latency_ms,topic,status,error_message
+"Normal Load",1,1775929000123,1775929000188,65,"experiment/normal_load","received",""
+"Normal Load",2,1775929001125,1775929001191,66,"experiment/normal_load","received",""
+"Normal Load",3,1775929002126,1775929002194,68,"experiment/normal_load","received",""

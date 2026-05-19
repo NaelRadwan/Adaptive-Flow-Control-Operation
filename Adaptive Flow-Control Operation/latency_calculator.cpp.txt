@@ -1,0 +1,238 @@
+// latency_calculator.cpp
+// Merges publisher/subscriber CSV files and computes latency
+//
+// Expected publisher CSV columns:
+//   scenario,message_id,publish_time_ms,...
+//
+// Expected subscriber CSV columns:
+//   scenario,message_id,receive_time_ms,...
+//
+// Output CSV columns:
+//   scenario,message_id,publish_time_ms,receive_time_ms,latency_ms,status
+//
+// Build:
+//   g++ latency_calculator.cpp -o latency_calculator -std=c++17
+//
+// Run:
+//   ./latency_calculator publisher_normal_load.csv subscriber_normal_load.csv merged_latency.csv
+
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+struct PublisherRecord {
+    std::string scenario;
+    long long publish_time_ms = -1;
+};
+
+struct SubscriberRecord {
+    std::string scenario;
+    long long receive_time_ms = -1;
+};
+
+std::vector<std::string> split_csv_line(const std::string& line) {
+    std::vector<std::string> fields;
+    std::string field;
+    bool in_quotes = false;
+
+    for (size_t i = 0; i < line.size(); ++i) {
+        char c = line[i];
+
+        if (c == '"') {
+            in_quotes = !in_quotes;
+        } else if (c == ',' && !in_quotes) {
+            fields.push_back(field);
+            field.clear();
+        } else {
+            field += c;
+        }
+    }
+
+    fields.push_back(field);
+    return fields;
+}
+
+std::string strip_quotes(const std::string& s) {
+    if (s.size() >= 2 && s.front() == '"' && s.back() == '"') {
+        return s.substr(1, s.size() - 2);
+    }
+    return s;
+}
+
+int find_column_index(const std::vector<std::string>& header, const std::string& name) {
+    for (size_t i = 0; i < header.size(); ++i) {
+        if (strip_quotes(header[i]) == name) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+int main(int argc, char* argv[]) {
+    if (argc != 4) {
+        std::cerr << "Usage: " << argv[0]
+                  << " <publisher_csv> <subscriber_csv> <output_csv>\n";
+        return 1;
+    }
+
+    const std::string publisher_csv_file = argv[1];
+    const std::string subscriber_csv_file = argv[2];
+    const std::string output_csv_file = argv[3];
+
+    std::ifstream pub_file(publisher_csv_file);
+    std::ifstream sub_file(subscriber_csv_file);
+    std::ofstream out_file(output_csv_file);
+
+    if (!pub_file.is_open()) {
+        std::cerr << "Failed to open publisher CSV: " << publisher_csv_file << '\n';
+        return 1;
+    }
+    if (!sub_file.is_open()) {
+        std::cerr << "Failed to open subscriber CSV: " << subscriber_csv_file << '\n';
+        return 1;
+    }
+    if (!out_file.is_open()) {
+        std::cerr << "Failed to create output CSV: " << output_csv_file << '\n';
+        return 1;
+    }
+
+    std::unordered_map<int, PublisherRecord> publisher_records;
+    std::unordered_map<int, SubscriberRecord> subscriber_records;
+
+    // ------------------------------------------------------------
+    // Read publisher CSV
+    // ------------------------------------------------------------
+    {
+        std::string line;
+        if (!std::getline(pub_file, line)) {
+            std::cerr << "Publisher CSV is empty.\n";
+            return 1;
+        }
+
+        const auto header = split_csv_line(line);
+        const int scenario_idx = find_column_index(header, "scenario");
+        const int msg_idx = find_column_index(header, "message_id");
+        const int publish_idx = find_column_index(header, "publish_time_ms");
+
+        if (msg_idx < 0 || publish_idx < 0) {
+            std::cerr << "Publisher CSV must contain message_id and publish_time_ms.\n";
+            return 1;
+        }
+
+        while (std::getline(pub_file, line)) {
+            if (line.empty()) continue;
+
+            const auto fields = split_csv_line(line);
+            if (static_cast<int>(fields.size()) <= std::max(msg_idx, publish_idx)) {
+                continue;
+            }
+
+            try {
+                int message_id = std::stoi(strip_quotes(fields[msg_idx]));
+                long long publish_time_ms = std::stoll(strip_quotes(fields[publish_idx]));
+                std::string scenario = (scenario_idx >= 0 && scenario_idx < static_cast<int>(fields.size()))
+                    ? strip_quotes(fields[scenario_idx])
+                    : "";
+
+                publisher_records[message_id] = {scenario, publish_time_ms};
+            } catch (...) {
+                // Skip malformed rows
+            }
+        }
+    }
+
+    // ------------------------------------------------------------
+    // Read subscriber CSV
+    // ------------------------------------------------------------
+    {
+        std::string line;
+        if (!std::getline(sub_file, line)) {
+            std::cerr << "Subscriber CSV is empty.\n";
+            return 1;
+        }
+
+        const auto header = split_csv_line(line);
+        const int scenario_idx = find_column_index(header, "scenario");
+        const int msg_idx = find_column_index(header, "message_id");
+        const int receive_idx = find_column_index(header, "receive_time_ms");
+
+        if (msg_idx < 0 || receive_idx < 0) {
+            std::cerr << "Subscriber CSV must contain message_id and receive_time_ms.\n";
+            return 1;
+        }
+
+        while (std::getline(sub_file, line)) {
+            if (line.empty()) continue;
+
+            const auto fields = split_csv_line(line);
+            if (static_cast<int>(fields.size()) <= std::max(msg_idx, receive_idx)) {
+                continue;
+            }
+
+            try {
+                int message_id = std::stoi(strip_quotes(fields[msg_idx]));
+                long long receive_time_ms = std::stoll(strip_quotes(fields[receive_idx]));
+                std::string scenario = (scenario_idx >= 0 && scenario_idx < static_cast<int>(fields.size()))
+                    ? strip_quotes(fields[scenario_idx])
+                    : "";
+
+                subscriber_records[message_id] = {scenario, receive_time_ms};
+            } catch (...) {
+                // Skip malformed rows
+            }
+        }
+    }
+
+    // ------------------------------------------------------------
+    // Write merged latency CSV
+    // ------------------------------------------------------------
+    out_file << "scenario,message_id,publish_time_ms,receive_time_ms,latency_ms,status\n";
+
+    for (const auto& [message_id, pub_rec] : publisher_records) {
+        auto sub_it = subscriber_records.find(message_id);
+
+        if (sub_it != subscriber_records.end()) {
+            const auto& sub_rec = sub_it->second;
+            long long latency_ms = sub_rec.receive_time_ms - pub_rec.publish_time_ms;
+
+            std::string scenario = !pub_rec.scenario.empty() ? pub_rec.scenario : sub_rec.scenario;
+
+            out_file << '"' << scenario << '"' << ','
+                     << message_id << ','
+                     << pub_rec.publish_time_ms << ','
+                     << sub_rec.receive_time_ms << ','
+                     << latency_ms << ','
+                     << "\"matched\"\n";
+        } else {
+            out_file << '"' << pub_rec.scenario << '"' << ','
+                     << message_id << ','
+                     << pub_rec.publish_time_ms << ','
+                     << -1 << ','
+                     << -1 << ','
+                     << "\"missing_in_subscriber\"\n";
+        }
+    }
+
+    // Also report subscriber-only rows if any
+    for (const auto& [message_id, sub_rec] : subscriber_records) {
+        if (publisher_records.find(message_id) == publisher_records.end()) {
+            out_file << '"' << sub_rec.scenario << '"' << ','
+                     << message_id << ','
+                     << -1 << ','
+                     << sub_rec.receive_time_ms << ','
+                     << -1 << ','
+                     << "\"missing_in_publisher\"\n";
+        }
+    }
+
+    out_file.close();
+
+    std::cout << "Merged latency CSV written to: " << output_csv_file << '\n';
+    std::cout << "Publisher records: " << publisher_records.size() << '\n';
+    std::cout << "Subscriber records: " << subscriber_records.size() << '\n';
+
+    return 0;
+}

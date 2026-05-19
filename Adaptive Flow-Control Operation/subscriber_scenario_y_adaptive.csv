@@ -1,0 +1,4 @@
+scenario,window_id,message_id,publish_time_ms,receive_time_ms,latency_ms,topic,status,error_message
+"Scenario Y - Adaptive Flow-Control Operation",1,1,1775933000123,1775933000192,69,"experiment/adaptive_flow_control","received",""
+"Scenario Y - Adaptive Flow-Control Operation",1,2,1775933001124,1775933001198,74,"experiment/adaptive_flow_control","received",""
+"Scenario Y - Adaptive Flow-Control Operation",2,11,1775933010125,1775933010215,90,"experiment/adaptive_flow_control","received",""
